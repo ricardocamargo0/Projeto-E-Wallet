@@ -50,7 +50,6 @@ export default function DashboardPage() {
     if (!nav) return;
     dragState.current = { active: true, startX: event.clientX, scrollLeft: nav.scrollLeft, moved: false };
     nav.classList.add('is-dragging');
-    nav.setPointerCapture(event.pointerId);
   }
 
   function handleNavigationPointerMove(event) {
@@ -87,7 +86,6 @@ export default function DashboardPage() {
           onPointerMove={handleNavigationPointerMove}
           onPointerUp={handleNavigationPointerUp}
           onPointerCancel={handleNavigationPointerUp}
-          onClickCapture={preventDraggedNavigation}
         >
           <NavLink end to="/dashboard" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
             <LayoutDashboard size={18} /> Visão geral
