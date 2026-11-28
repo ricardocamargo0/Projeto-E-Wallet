@@ -7,6 +7,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import transactionRoutes from './modules/transactions/transactions.routes.js';
 import planningRoutes from './modules/planning/planning.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { validateRequestOrigin } from './middleware/origin.js';
 import { env } from './config/env.js';
 
 const app = express();
@@ -14,16 +15,27 @@ const allowedOrigin = env.clientOrigin;
 
 app.use(helmet());
 app.use(cors({ origin: allowedOrigin, credentials: true }));
+app.use(validateRequestOrigin);
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', application: 'E-Wallet API' }));
-app.use('/api/auth', rateLimit({
+const authRequestLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+});
+const credentialRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,
   standardHeaders: 'draft-8',
   legacyHeaders: false
-}), authRoutes);
+});
+app.use('/api/auth', authRequestLimit);
+app.use('/api/auth/register', credentialRateLimit);
+app.use('/api/auth/login', credentialRateLimit);
+app.use('/api/auth', authRoutes);
 app.use('/api/transactions', rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 120,

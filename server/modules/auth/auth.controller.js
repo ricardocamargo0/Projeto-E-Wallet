@@ -1,4 +1,5 @@
 import * as service from './auth.service.js';
+import { createCsrfToken } from '../../middleware/csrf.js';
 import { env } from '../../config/env.js';
 
 const sessionCookieOptions = (maxAge) => ({
@@ -36,6 +37,36 @@ export async function login(req, res, next) {
 export function me(req, res, next) {
   try {
     return res.json({ user: service.currentUser(req.userId) });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export function csrf(req, res) {
+  return res.json({ csrfToken: createCsrfToken(req.sessionId) });
+}
+
+export function sessions(req, res) {
+  return res.json({ sessions: service.getSessions(req.userId, req.sessionId) });
+}
+
+export function revokeSession(req, res, next) {
+  try {
+    const result = service.revokeSession(req.userId, req.sessionId, req.params.id);
+    return res.json(result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export function revokeOtherSessions(req, res) {
+  return res.json(service.revokeOtherSessions(req.userId, req.sessionId));
+}
+
+export async function changePassword(req, res, next) {
+  try {
+    const result = await service.changePassword(req.userId, req.sessionId, req.validated.body);
+    return res.json(result);
   } catch (error) {
     return next(error);
   }

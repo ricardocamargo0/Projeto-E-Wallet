@@ -3,6 +3,7 @@ import db from '../database/db.js';
 import { env } from '../config/env.js';
 
 export function requireAuth(req, res, next) {
+  db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
   const token = req.cookies?.ewallet_session;
   if (!token) return res.status(401).json({ message: 'Faça login para continuar.' });
 

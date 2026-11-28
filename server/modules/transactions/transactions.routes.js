@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.js';
+import { requireCsrf } from '../../middleware/csrf.js';
 import { validate } from '../../middleware/validate.js';
 import * as service from './transactions.service.js';
 import * as controller from './transactions.controller.js';
@@ -7,6 +8,6 @@ import * as controller from './transactions.controller.js';
 const router = Router();
 router.use(requireAuth);
 router.get('/', validate(service.transactionQuerySchema, 'query', 'Filtros de consulta inválidos.'), controller.list);
-router.post('/', validate(service.transactionSchema, 'body', 'Confira os dados da movimentação.'), controller.create);
+router.post('/', requireCsrf, validate(service.transactionSchema, 'body', 'Confira os dados da movimentação.'), controller.create);
 
 export default router;

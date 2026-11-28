@@ -13,14 +13,24 @@ let db;
 let userId;
 
 async function request(baseUrl, route, options = {}, cookie = '') {
-  return fetch(`${baseUrl}${route}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(cookie ? { Cookie: cookie } : {}),
-      ...options.headers
-    }
-  });
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = {
+    'Content-Type': 'application/json',
+    Origin: process.env.CLIENT_ORIGIN,
+    ...(cookie ? { Cookie: cookie } : {}),
+    ...options.headers
+  };
+  const csrfExempt = route === '/api/auth/login' || route === '/api/auth/register';
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && cookie && !csrfExempt
+    && !headers['X-CSRF-Token']) {
+    const csrfResponse = await fetch(`${baseUrl}/api/auth/csrf`, {
+      headers: { Origin: process.env.CLIENT_ORIGIN, Cookie: cookie }
+    });
+    const csrfData = await csrfResponse.json();
+    if (!csrfResponse.ok || !csrfData.csrfToken) throw new Error('Não foi possível obter o token CSRF de teste.');
+    headers['X-CSRF-Token'] = csrfData.csrfToken;
+  }
+  return fetch(`${baseUrl}${route}`, { ...options, method, headers });
 }
 
 try {
@@ -32,8 +42,8 @@ try {
   db = databaseModule.default;
   const { runMigrations } = await import('./database/migrate.js');
   const appliedMigrations = runMigrations(db);
-  if (appliedMigrations.length !== 1 || appliedMigrations[0].version !== 1) {
-    throw new Error('As migrações não são idempotentes ou a versão inicial não foi aplicada.');
+  if (appliedMigrations.length !== 2 || appliedMigrations[0].version !== 1 || appliedMigrations[1].version !== 2) {
+    throw new Error('As migrações não são idempotentes ou as versões esperadas não foram aplicadas.');
   }
   console.log('OK: migrações versionadas e idempotentes');
 
@@ -75,6 +85,28 @@ try {
   const me = await request(baseUrl, '/api/auth/me', {}, registrationCookie);
   if (!me.ok) throw new Error('Sessão recém-criada não foi reconhecida.');
   console.log('OK: rota protegida reconhece a sessão');
+
+  const csrfResponse = await request(baseUrl, '/api/auth/csrf', {}, registrationCookie);
+  const csrfData = await csrfResponse.json();
+  if (!csrfResponse.ok || !csrfData.csrfToken) throw new Error('Token CSRF não foi emitido para a sessão autenticada.');
+  const sessionsResponse = await request(baseUrl, '/api/auth/sessions', {}, registrationCookie);
+  const sessionsData = await sessionsResponse.json();
+  if (!sessionsResponse.ok || sessionsData.sessions.length !== 1 || !sessionsData.sessions[0].current) {
+    throw new Error('A listagem de sessões não identificou a sessão atual.');
+  }
+  const rejectedOrigin = await request(baseUrl, '/api/auth/register', {
+    method: 'POST',
+    headers: { Origin: 'https://attacker.invalid' },
+    body: JSON.stringify({ fullName: 'Origem Inválida', email: `origin-${Date.now()}@ewallet.invalid`, password })
+  });
+  if (rejectedOrigin.status !== 403) throw new Error('Requisição de origem externa deveria ser bloqueada.');
+  const rejectedCsrf = await request(baseUrl, '/api/transactions', {
+    method: 'POST',
+    headers: { 'X-CSRF-Token': 'invalid-token' },
+    body: JSON.stringify({ type: 'income', amountCents: 100, description: 'CSRF', category: 'Teste', occurredAt: new Date().toISOString().slice(0, 10) })
+  }, registrationCookie);
+  if (rejectedCsrf.status !== 403) throw new Error('Requisição sem token CSRF válido deveria ser bloqueada.');
+  console.log('OK: token CSRF, validação de origem e inventário de sessões');
 
   const initial = await request(baseUrl, '/api/transactions', {}, registrationCookie);
   if (!initial.ok) throw new Error('Consulta inicial da carteira falhou.');
@@ -217,17 +249,82 @@ try {
   });
   if (!login.ok || !login.headers.get('set-cookie')) throw new Error('Login falhou.');
   const loginCookie = login.headers.get('set-cookie').split(';')[0];
-  console.log('OK: login e validação de senha');
 
-  const logout = await request(baseUrl, '/api/auth/logout', { method: 'POST' }, loginCookie);
+  const secondLogin = await request(baseUrl, '/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+  if (!secondLogin.ok) throw new Error('Segundo login para teste de sessões falhou.');
+  const secondLoginCookie = secondLogin.headers.get('set-cookie').split(';')[0];
+  const beforeRevoke = await request(baseUrl, '/api/auth/sessions', {}, registrationCookie);
+  const beforeRevokeData = await beforeRevoke.json();
+  if (beforeRevokeData.sessions.length !== 3) throw new Error('Sessões simultâneas não foram listadas corretamente.');
+  const loginSessionId = JSON.parse(Buffer.from(loginCookie.split('.')[1], 'base64url').toString()).jti;
+  const individualTarget = beforeRevokeData.sessions.find((session) => session.id === loginSessionId);
+  if (!individualTarget || individualTarget.current) throw new Error('Não foi possível identificar a sessão de teste para revogação individual.');
+  const revokeOne = await request(baseUrl, `/api/auth/sessions/${individualTarget.id}`, { method: 'DELETE' }, registrationCookie);
+  if (!revokeOne.ok) throw new Error('Revogação individual de sessão falhou.');
+  const individuallyRevoked = await request(baseUrl, '/api/auth/me', {}, loginCookie);
+  if (individuallyRevoked.status !== 401) throw new Error('A sessão revogada individualmente continuou válida.');
+  const revokeOthers = await request(baseUrl, '/api/auth/sessions/others', { method: 'DELETE' }, registrationCookie);
+  const revokeOthersData = await revokeOthers.json();
+  if (!revokeOthers.ok || revokeOthersData.revokedCount !== 1) throw new Error('Revogação das outras sessões falhou.');
+  const revokedSession = await request(baseUrl, '/api/auth/me', {}, secondLoginCookie);
+  if (revokedSession.status !== 401) throw new Error('Uma sessão revogada continuou válida.');
+
+  const passwordChangeLogin = await request(baseUrl, '/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+  if (!passwordChangeLogin.ok) throw new Error('Login para teste de alteração de senha falhou.');
+  const passwordChangeCookie = passwordChangeLogin.headers.get('set-cookie').split(';')[0];
+  const passwordChange = await request(baseUrl, '/api/auth/password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword: password, newPassword: 'NovaSenhaSegura#2026' })
+  }, passwordChangeCookie);
+  if (!passwordChange.ok) throw new Error(`Alteração de senha falhou: ${await passwordChange.text()}`);
+  const passwordChangeResult = await passwordChange.json();
+  const expectedCurrentSessionId = JSON.parse(Buffer.from(passwordChangeCookie.split('.')[1], 'base64url').toString()).jti;
+  if (passwordChangeResult.revokedSessions !== 1
+    || !db.prepare('SELECT id FROM sessions WHERE id = ? AND user_id = ?').get(expectedCurrentSessionId, userId)) {
+    throw new Error('A troca de senha não preservou a sessão atual ou não revogou as demais.');
+  }
+  const oldPasswordLogin = await request(baseUrl, '/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+  if (oldPasswordLogin.status !== 401) throw new Error('A senha anterior continuou válida após a alteração.');
+  const newPasswordLogin = await request(baseUrl, '/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password: 'NovaSenhaSegura#2026' })
+  });
+  if (!newPasswordLogin.ok) throw new Error('Login com a nova senha falhou.');
+  const newPasswordCookie = newPasswordLogin.headers.get('set-cookie').split(';')[0];
+  const currentAfterPasswordChange = await request(baseUrl, '/api/auth/me', {}, passwordChangeCookie);
+  if (!currentAfterPasswordChange.ok) throw new Error(`A sessão atual deveria permanecer válida após alterar a senha: ${currentAfterPasswordChange.status} ${await currentAfterPasswordChange.text()}`);
+
+  const logout = await request(baseUrl, '/api/auth/logout', { method: 'POST' }, passwordChangeCookie);
   if (logout.status !== 204) throw new Error('Logout não retornou 204.');
-  const afterLogout = await request(baseUrl, '/api/auth/me', {}, loginCookie);
+  const afterLogout = await request(baseUrl, '/api/auth/me', {}, passwordChangeCookie);
   if (afterLogout.status !== 401) throw new Error('Sessão continuou válida após logout.');
-  const protectedTransactions = await request(baseUrl, '/api/transactions', {}, loginCookie);
+  const protectedTransactions = await request(baseUrl, '/api/transactions', {}, passwordChangeCookie);
   if (protectedTransactions.status !== 401) throw new Error('Movimentações ficaram acessíveis sem sessão.');
-  const protectedPlanning = await request(baseUrl, '/api/planning', {}, loginCookie);
+  const protectedPlanning = await request(baseUrl, '/api/planning', {}, passwordChangeCookie);
   if (protectedPlanning.status !== 401) throw new Error('Planejamento ficou acessível sem sessão.');
-  console.log('OK: logout invalida sessão e protege os módulos financeiros');
+  const newPasswordLogout = await request(baseUrl, '/api/auth/logout', { method: 'POST' }, newPasswordCookie);
+  if (newPasswordLogout.status !== 204) throw new Error('Logout da sessão com nova senha falhou.');
+  console.log('OK: gerenciamento de sessões, revogação individual/global, troca de senha e logout');
+
+  db.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)')
+    .run('expired-session-smoke-test', userId, Date.now() - 1000);
+  const cleanupLogin = await request(baseUrl, '/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password: 'NovaSenhaSegura#2026' })
+  });
+  if (!cleanupLogin.ok) throw new Error('Login após troca de senha falhou durante o teste de limpeza.');
+  const expiredSession = db.prepare('SELECT id FROM sessions WHERE id = ?').get('expired-session-smoke-test');
+  if (expiredSession) throw new Error('Sessões expiradas não foram removidas automaticamente.');
+  console.log('OK: limpeza automática de sessões expiradas');
 
   const integrity = db.pragma('quick_check', { simple: true });
   if (integrity !== 'ok') throw new Error('Banco isolado falhou na verificação de integridade.');

@@ -25,3 +25,32 @@ export function findSessionUser(userId) {
 export function deleteSession(sessionId) {
   db.prepare('DELETE FROM sessions WHERE id = ?').run(sessionId);
 }
+
+export function cleanupExpiredSessions(now = Date.now()) {
+  return db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now).changes;
+}
+
+export function listSessions(userId) {
+  return db.prepare(`
+    SELECT id, created_at AS createdAt, expires_at AS expiresAt
+    FROM sessions
+    WHERE user_id = ? AND expires_at > ?
+    ORDER BY created_at DESC, id DESC
+  `).all(userId, Date.now());
+}
+
+export function deleteUserSession(sessionId, userId) {
+  return db.prepare('DELETE FROM sessions WHERE id = ? AND user_id = ?').run(sessionId, userId).changes;
+}
+
+export function deleteOtherSessions(userId, currentSessionId) {
+  return db.prepare('DELETE FROM sessions WHERE user_id = ? AND id <> ?').run(userId, currentSessionId).changes;
+}
+
+export function findPasswordHash(userId) {
+  return db.prepare('SELECT password_hash FROM users WHERE id = ?').get(userId)?.password_hash;
+}
+
+export function updatePassword(userId, passwordHash) {
+  return db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId).changes;
+}
