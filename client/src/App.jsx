@@ -10,6 +10,7 @@ const OverviewPage = lazy(() => import('./pages/OverviewPage'));
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
 const NewTransactionPage = lazy(() => import('./pages/NewTransactionPage'));
 const PlanningPage = lazy(() => import('./pages/PlanningPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
 function AppRoutes() {
   return (
@@ -22,6 +23,7 @@ function AppRoutes() {
         <Route path="transacoes" element={<TransactionsPage />} />
         <Route path="nova-movimentacao" element={<NewTransactionPage />} />
         <Route path="planejamento" element={<PlanningPage />} />
+        <Route path="configuracoes" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

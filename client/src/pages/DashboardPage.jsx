@@ -1,6 +1,6 @@
-import { Suspense } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { CalendarDays, LayoutDashboard, LogOut, Plus, ReceiptText } from 'lucide-react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Plus, ReceiptText, Settings, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Brand from '../components/Brand';
 import './dashboard.css';
@@ -9,13 +9,34 @@ const routeTitles = {
   '/dashboard': 'Visão geral',
   '/dashboard/transacoes': 'Transações',
   '/dashboard/nova-movimentacao': 'Nova movimentação',
-  '/dashboard/planejamento': 'Planejamento financeiro'
+  '/dashboard/planejamento': 'Planejamento financeiro',
+  '/dashboard/configuracoes': 'Configurações'
 };
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef(null);
   const title = routeTitles[location.pathname] || 'E-Wallet';
+
+  useEffect(() => {
+    function closeOnOutsideClick(event) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) setUserMenuOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setUserMenuOpen(false);
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
+
+  useEffect(() => setUserMenuOpen(false), [location.pathname]);
 
   async function handleLogout() {
     await logout();
@@ -49,9 +70,28 @@ export default function DashboardPage() {
       <main className="dashboard-main">
         <header className="dashboard-header">
           <div><span className="eyebrow">SUA CONTA</span><h1>{title}</h1></div>
-          <div className="user-chip">
-            <span className="avatar">{user?.fullName?.charAt(0)?.toUpperCase()}</span>
-            <span>{user?.fullName}</span>
+          <div className="user-menu-wrap" ref={userMenuRef}>
+            <button className={`user-chip user-menu-trigger ${userMenuOpen ? 'is-open' : ''}`} type="button"
+              aria-haspopup="menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen((open) => !open)}>
+              <span className="avatar">{user?.fullName?.charAt(0)?.toUpperCase()}</span>
+              <span className="user-chip-name">{user?.fullName}</span>
+              <ChevronDown size={16} className="user-menu-chevron" />
+            </button>
+            {userMenuOpen && (
+              <div className="user-dropdown" role="menu">
+                <div className="user-dropdown-profile">
+                  <span className="avatar"><UserRound size={17} /></span>
+                  <div><strong>{user?.fullName}</strong><span>{user?.email}</span></div>
+                </div>
+                <div className="user-dropdown-divider" />
+                <button role="menuitem" className="user-dropdown-item" onClick={() => navigate('/dashboard/configuracoes')}>
+                  <Settings size={17} /> Configurações da conta
+                </button>
+                <button role="menuitem" className="user-dropdown-item user-dropdown-logout" onClick={handleLogout}>
+                  <LogOut size={17} /> Sair da conta
+                </button>
+              </div>
+            )}
           </div>
         </header>
 
