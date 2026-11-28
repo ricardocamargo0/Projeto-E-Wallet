@@ -19,6 +19,8 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
+  const navigationRef = useRef(null);
+  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
   const title = routeTitles[location.pathname] || 'E-Wallet';
 
   useEffect(() => {
@@ -42,12 +44,51 @@ export default function DashboardPage() {
     await logout();
   }
 
+  function handleNavigationPointerDown(event) {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    const nav = navigationRef.current;
+    if (!nav) return;
+    dragState.current = { active: true, startX: event.clientX, scrollLeft: nav.scrollLeft, moved: false };
+    nav.classList.add('is-dragging');
+    nav.setPointerCapture(event.pointerId);
+  }
+
+  function handleNavigationPointerMove(event) {
+    const drag = dragState.current;
+    const nav = navigationRef.current;
+    if (!drag.active || !nav) return;
+    const delta = event.clientX - drag.startX;
+    if (Math.abs(delta) > 4) drag.moved = true;
+    nav.scrollLeft = drag.scrollLeft - delta;
+  }
+
+  function handleNavigationPointerUp() {
+    dragState.current.active = false;
+    navigationRef.current?.classList.remove('is-dragging');
+  }
+
+  function preventDraggedNavigation(event) {
+    if (!dragState.current.moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragState.current.moved = false;
+  }
+
   return (
     <div className="app-shell">
       <aside className="app-sidebar">
         <Brand />
         <span className="nav-caption">MENU PRINCIPAL</span>
-        <nav className="sidebar-navigation" aria-label="Menu principal">
+        <nav
+          ref={navigationRef}
+          className="sidebar-navigation"
+          aria-label="Menu principal"
+          onPointerDown={handleNavigationPointerDown}
+          onPointerMove={handleNavigationPointerMove}
+          onPointerUp={handleNavigationPointerUp}
+          onPointerCancel={handleNavigationPointerUp}
+          onClickCapture={preventDraggedNavigation}
+        >
           <NavLink end to="/dashboard" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
             <LayoutDashboard size={18} /> Visão geral
           </NavLink>
