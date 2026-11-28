@@ -1,45 +1,35 @@
-import db from '../../database/db.js';
+import { query } from '../../database/db.js';
 import { AppError } from '../../shared/errors/AppError.js';
 
-export function listAuditLogs(userId, { page, limit }) {
-  const total = db.prepare('SELECT COUNT(*) AS total FROM audit_logs WHERE user_id = ?').get(userId).total;
-  const rows = db.prepare(`
-    SELECT id, action, entity_type AS entityType, entity_id AS entityId,
-      details_json AS detailsJson, created_at AS createdAt
+export async function listAuditLogs(userId, { page, limit }) {
+  const total = Number((await query('SELECT COUNT(*)::int AS total FROM audit_logs WHERE user_id = ?', [userId])).rows[0].total);
+  const rows = (await query(`
+    SELECT id, action, entity_type AS "entityType", entity_id AS "entityId",
+      details_json AS "detailsJson", created_at AS "createdAt"
     FROM audit_logs WHERE user_id = ?
     ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?
-  `).all(userId, limit, (page - 1) * limit);
+  `, [userId, limit, (page - 1) * limit])).rows;
   return {
-    entries: rows.map(({ detailsJson, ...row }) => {
-      let details = {};
-      try { details = JSON.parse(detailsJson); } catch { /* mantém o evento mesmo sem metadados legíveis */ }
-      return { ...row, details };
-    }),
+    entries: rows.map(({ detailsJson, ...row }) => ({
+      ...row, details: typeof detailsJson === 'string' ? JSON.parse(detailsJson || '{}') : (detailsJson || {})
+    })),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
   };
 }
 
-export function getFinancialIntegrity(userId) {
-  const result = db.prepare(`
-    SELECT w.balance_cents AS balanceCents,
+export async function getFinancialIntegrity(userId) {
+  const result = (await query(`
+    SELECT w.balance_cents AS "balanceCents",
       COALESCE(SUM(CASE WHEN t.type = 'income' THEN t.amount_cents
-        WHEN t.type = 'expense' THEN -t.amount_cents ELSE 0 END), 0) AS ledgerBalanceCents,
-      COALESCE(SUM(CASE WHEN t.type = 'income' THEN t.amount_cents ELSE 0 END), 0) AS incomeCents,
-      COALESCE(SUM(CASE WHEN t.type = 'expense' THEN t.amount_cents ELSE 0 END), 0) AS expenseCents,
-      COUNT(t.id) AS transactionCount
+        WHEN t.type = 'expense' THEN -t.amount_cents ELSE 0 END), 0) AS "ledgerBalanceCents",
+      COALESCE(SUM(CASE WHEN t.type = 'income' THEN t.amount_cents ELSE 0 END), 0) AS "incomeCents",
+      COALESCE(SUM(CASE WHEN t.type = 'expense' THEN t.amount_cents ELSE 0 END), 0) AS "expenseCents",
+      COUNT(t.id)::int AS "transactionCount"
     FROM wallets w LEFT JOIN transactions t ON t.user_id = w.user_id
     WHERE w.user_id = ? GROUP BY w.id
-  `).get(userId);
+  `, [userId])).rows[0];
   if (!result) throw new AppError(404, 'Carteira não encontrada.', 'WALLET_NOT_FOUND');
+  for (const key of ['balanceCents', 'ledgerBalanceCents', 'incomeCents', 'expenseCents', 'transactionCount']) result[key] = Number(result[key]);
   const differenceCents = result.balanceCents - result.ledgerBalanceCents;
-  return {
-    status: differenceCents === 0 ? 'consistent' : 'inconsistent',
-    balanceCents: result.balanceCents,
-    ledgerBalanceCents: result.ledgerBalanceCents,
-    incomeCents: result.incomeCents,
-    expenseCents: result.expenseCents,
-    transactionCount: result.transactionCount,
-    differenceCents,
-    checkedAt: new Date().toISOString()
-  };
+  return { status: differenceCents === 0 ? 'consistent' : 'inconsistent', ...result, differenceCents, checkedAt: new Date().toISOString() };
 }
