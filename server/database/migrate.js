@@ -1,7 +1,9 @@
 import * as initialSchema from './migrations/001_initial_schema.js';
 import * as securitySessions from './migrations/002_security_sessions.js';
+import * as financialAuditIntegrity from './migrations/003_financial_audit_integrity.js';
 
-const migrations = [initialSchema, securitySessions].sort((a, b) => a.version - b.version);
+const migrations = [initialSchema, securitySessions, financialAuditIntegrity]
+  .sort((a, b) => a.version - b.version);
 
 export function runMigrations(db) {
   db.exec(`

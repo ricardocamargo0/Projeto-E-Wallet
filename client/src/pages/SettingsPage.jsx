@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyRound, MonitorSmartphone, ShieldCheck, Trash2, UserRound } from 'lucide-react';
+import { Activity, AlertTriangle, BadgeCheck, KeyRound, MonitorSmartphone, RefreshCw, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
 
@@ -19,6 +19,59 @@ export default function SettingsPage() {
   const [passwordMessage, setPasswordMessage] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [revoking, setRevoking] = useState('');
+  const [auditEntries, setAuditEntries] = useState([]);
+  const [auditTotal, setAuditTotal] = useState(0);
+  const [loadingAudit, setLoadingAudit] = useState(true);
+  const [auditError, setAuditError] = useState('');
+  const [integrity, setIntegrity] = useState(null);
+  const [loadingIntegrity, setLoadingIntegrity] = useState(true);
+
+  const formatMoney = (cents) => new Intl.NumberFormat('pt-BR', {
+    style: 'currency', currency: 'BRL'
+  }).format((cents || 0) / 100);
+
+  function describeAudit(entry) {
+    const details = entry.details || {};
+    const labels = {
+      'transaction.created': details.type === 'income' ? 'Entrada registrada' : 'Saída registrada',
+      'goal.created': 'Meta criada',
+      'goal.contribution': 'Aporte realizado',
+      'goal.deleted': 'Meta removida',
+      'budget.saved': 'Orçamento salvo',
+      'budget.updated': 'Orçamento atualizado',
+      'budget.deleted': 'Orçamento removido',
+      'recurring.created': 'Despesa recorrente criada',
+      'recurring.paused': 'Despesa recorrente pausada',
+      'recurring.activated': 'Despesa recorrente reativada',
+      'recurring.deleted': 'Despesa recorrente removida'
+    };
+    const title = labels[entry.action] || 'Atividade da conta';
+    let description = details.description || details.name || details.category || '';
+    if (entry.action === 'goal.contribution') description = details.name || 'Meta de economia';
+    if (entry.action.startsWith('budget.')) description = [details.category, details.month].filter(Boolean).join(' • ');
+    const amount = details.amountCents ?? details.addedCents ?? details.limitCents;
+    return { title, description, amount: Number.isFinite(amount) ? formatMoney(amount) : '' };
+  }
+
+  async function loadFinancialAudit() {
+    setLoadingAudit(true);
+    setLoadingIntegrity(true);
+    setAuditError('');
+    try {
+      const [auditData, integrityData] = await Promise.all([
+        apiRequest('/audit?limit=20'),
+        apiRequest('/audit/integrity')
+      ]);
+      setAuditEntries(auditData.entries);
+      setAuditTotal(auditData.pagination.total);
+      setIntegrity(integrityData);
+    } catch (error) {
+      setAuditError(error.message);
+    } finally {
+      setLoadingAudit(false);
+      setLoadingIntegrity(false);
+    }
+  }
 
   async function loadSessions() {
     setLoadingSessions(true);
@@ -33,7 +86,7 @@ export default function SettingsPage() {
     }
   }
 
-  useEffect(() => { loadSessions(); }, []);
+  useEffect(() => { loadSessions(); loadFinancialAudit(); }, []);
 
   async function revokeSession(sessionId) {
     setRevoking(sessionId);
@@ -142,6 +195,58 @@ export default function SettingsPage() {
             {revoking === 'others' ? 'Encerrando sessões...' : 'Encerrar todas as outras sessões'}
           </button>
         )}
+      </div>
+
+      <div className="panel settings-panel">
+        <div className="panel-heading security-sessions-heading">
+          <div><h3><BadgeCheck size={17} /> Conferência financeira</h3><p>Compara o saldo da carteira com o resultado das movimentações.</p></div>
+          <button type="button" className="text-button security-refresh" onClick={loadFinancialAudit} disabled={loadingAudit || loadingIntegrity}>
+            <RefreshCw size={14} /> Atualizar
+          </button>
+        </div>
+        {loadingIntegrity ? <p className="security-muted">Conferindo os valores...</p> : integrity && (
+          <div className={`integrity-status ${integrity.status}`}>
+            {integrity.status === 'consistent' ? <BadgeCheck size={19} /> : <AlertTriangle size={19} />}
+            <div><strong>{integrity.status === 'consistent' ? 'Carteira consistente' : 'Divergência encontrada'}</strong>
+              <span>{integrity.status === 'consistent' ? 'O saldo confere com o histórico de entradas e saídas.' : 'O saldo atual não corresponde ao resultado do livro de movimentações.'}</span>
+            </div>
+          </div>
+        )}
+        {integrity && (
+          <div className="integrity-values">
+            <div><small>Saldo da carteira</small><strong>{formatMoney(integrity.balanceCents)}</strong></div>
+            <div><small>Saldo calculado pelo histórico</small><strong>{formatMoney(integrity.ledgerBalanceCents)}</strong></div>
+            <div><small>Diferença</small><strong className={integrity.differenceCents === 0 ? 'integrity-zero' : 'integrity-difference'}>{formatMoney(integrity.differenceCents)}</strong></div>
+            <div><small>Movimentações conferidas</small><strong>{integrity.transactionCount}</strong></div>
+          </div>
+        )}
+        <p className="security-audit-note">A conferência apenas identifica diferenças. Ela nunca altera o saldo automaticamente.</p>
+      </div>
+
+      <div className="panel settings-panel">
+        <div className="panel-heading security-sessions-heading">
+          <div><h3><Activity size={17} /> Histórico de atividades</h3><p>Últimas alterações e movimentações registradas na conta.</p></div>
+          <span className="records-count">Mostrando {auditEntries.length} de {auditTotal}</span>
+        </div>
+        {auditError && <p className="security-feedback error" role="alert">{auditError}</p>}
+        {loadingAudit ? <p className="security-muted">Carregando histórico...</p> : auditEntries.length === 0 ? (
+          <p className="security-muted">Ainda não há atividades registradas.</p>
+        ) : (
+          <div className="audit-entry-list">
+            {auditEntries.map((entry) => {
+              const item = describeAudit(entry);
+              return <div className="audit-entry" key={entry.id}>
+                <span className="audit-entry-icon"><Activity size={16} /></span>
+                <div className="audit-entry-main"><strong>{item.title}</strong>
+                  {item.description && <span>{item.description}</span>}
+                  <small>{formatDate(entry.createdAt)}</small>
+                </div>
+                {item.amount && <strong className="audit-entry-amount">{item.amount}</strong>}
+              </div>;
+            })}
+          </div>
+        )}
+        <p className="security-audit-note">O registro automático começa nesta versão. Movimentações anteriores continuam no extrato, mas não são retroativamente recriadas neste histórico.</p>
       </div>
 
       <div className="panel settings-panel">

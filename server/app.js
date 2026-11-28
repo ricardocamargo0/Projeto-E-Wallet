@@ -6,6 +6,7 @@ import { rateLimit } from 'express-rate-limit';
 import authRoutes from './modules/auth/auth.routes.js';
 import transactionRoutes from './modules/transactions/transactions.routes.js';
 import planningRoutes from './modules/planning/planning.routes.js';
+import auditRoutes from './modules/audit/audit.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { validateRequestOrigin } from './middleware/origin.js';
 import { env } from './config/env.js';
@@ -48,6 +49,12 @@ app.use('/api/planning', rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false
 }), planningRoutes);
+app.use('/api/audit', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+}), auditRoutes);
 
 app.use((_req, res) => res.status(404).json({ message: 'Rota não encontrada.', code: 'ROUTE_NOT_FOUND' }));
 app.use(errorHandler);

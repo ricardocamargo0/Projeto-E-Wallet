@@ -42,7 +42,7 @@ try {
   db = databaseModule.default;
   const { runMigrations } = await import('./database/migrate.js');
   const appliedMigrations = runMigrations(db);
-  if (appliedMigrations.length !== 2 || appliedMigrations[0].version !== 1 || appliedMigrations[1].version !== 2) {
+  if (appliedMigrations.length !== 3 || appliedMigrations[0].version !== 1 || appliedMigrations[1].version !== 2 || appliedMigrations[2].version !== 3) {
     throw new Error('As migrações não são idempotentes ou as versões esperadas não foram aplicadas.');
   }
   console.log('OK: migrações versionadas e idempotentes');
@@ -112,6 +112,13 @@ try {
   if (!initial.ok) throw new Error('Consulta inicial da carteira falhou.');
   const initialData = await initial.json();
   if (initialData.summary.balanceCents !== 0) throw new Error('Saldo inicial deveria ser zero.');
+  const initialIntegrity = await request(baseUrl, '/api/audit/integrity', {}, registrationCookie);
+  const initialIntegrityData = await initialIntegrity.json();
+  if (!initialIntegrity.ok || initialIntegrityData.status !== 'consistent' || initialIntegrityData.transactionCount !== 0) {
+    throw new Error('A conferência inicial da carteira deveria indicar consistência.');
+  }
+  const unauthenticatedAudit = await request(baseUrl, '/api/audit');
+  if (unauthenticatedAudit.status !== 401) throw new Error('O histórico financeiro deveria exigir autenticação.');
 
   const today = new Date().toISOString().slice(0, 10);
   const income = await request(baseUrl, '/api/transactions', {
@@ -164,7 +171,21 @@ try {
   if (invalidJson.status !== 400) throw new Error('JSON malformado deveria retornar erro 400.');
   console.log('OK: paginação, filtros, busca, validação e tratamento centralizado de erros');
 
-  console.log('OK: entradas, saídas, saldo em centavos e bloqueio de saldo insuficiente');
+  const financialIntegrity = await request(baseUrl, '/api/audit/integrity', {}, registrationCookie);
+  const financialIntegrityData = await financialIntegrity.json();
+  if (!financialIntegrity.ok || financialIntegrityData.status !== 'consistent'
+    || financialIntegrityData.balanceCents !== 100000 || financialIntegrityData.ledgerBalanceCents !== 100000
+    || financialIntegrityData.transactionCount !== 2) {
+    throw new Error('O saldo da carteira divergiu do livro de movimentações.');
+  }
+  const auditAfterTransactions = await request(baseUrl, '/api/audit?limit=10', {}, registrationCookie);
+  const auditAfterTransactionsData = await auditAfterTransactions.json();
+  if (!auditAfterTransactions.ok || auditAfterTransactionsData.entries.length !== 2
+    || !auditAfterTransactionsData.entries.some((entry) => entry.action === 'transaction.created' && entry.details.type === 'income')
+    || !auditAfterTransactionsData.entries.some((entry) => entry.action === 'transaction.created' && entry.details.type === 'expense')) {
+    throw new Error('O histórico automático de movimentações não registrou entradas e saídas.');
+  }
+  console.log('OK: entradas, saídas, trilha de auditoria e conciliação financeira');
 
   const recurring = await request(baseUrl, '/api/planning/recurring', {
     method: 'POST',
@@ -200,6 +221,12 @@ try {
   if (contributionData.savedCents !== 25000 || contributionData.balanceCents !== 75000) {
     throw new Error('Aporte não atualizou meta e carteira corretamente.');
   }
+  const goalAudit = await request(baseUrl, '/api/audit?limit=20', {}, registrationCookie);
+  const goalAuditData = await goalAudit.json();
+  if (!goalAudit.ok || !goalAuditData.entries.some((entry) => entry.action === 'goal.contribution' && entry.details.addedCents === 25000)
+    || !goalAuditData.entries.some((entry) => entry.action === 'goal.created')) {
+    throw new Error('A criação ou o aporte na meta não foi registrado no histórico.');
+  }
 
   const tooMuch = await request(baseUrl, `/api/planning/goals/${goalItem.id}/contributions`, {
     method: 'POST',
@@ -231,17 +258,45 @@ try {
     || secondPlanningData.recurring.length !== 0 || secondPlanningData.goals.length !== 0) {
     throw new Error('Uma conta conseguiu visualizar dados financeiros de outra conta.');
   }
+  const secondAudit = await request(baseUrl, '/api/audit', {}, secondCookie);
+  const secondAuditData = await secondAudit.json();
+  if (!secondAudit.ok || secondAuditData.pagination.total !== 0) {
+    throw new Error('O histórico de auditoria vazou eventos de outra conta.');
+  }
   const crossAccountDelete = await request(baseUrl, `/api/planning/recurring/${recurringItem.id}`, {
     method: 'DELETE'
   }, secondCookie);
   if (crossAccountDelete.status !== 404) throw new Error('Uma conta conseguiu acessar um recurso de outra conta.');
   console.log('OK: isolamento entre contas e recursos financeiros');
 
+  db.prepare('UPDATE wallets SET balance_cents = balance_cents + 1 WHERE user_id = ?').run(userId);
+  const mismatch = await request(baseUrl, '/api/audit/integrity', {}, registrationCookie);
+  const mismatchData = await mismatch.json();
+  if (!mismatch.ok || mismatchData.status !== 'inconsistent' || mismatchData.differenceCents !== 1) {
+    throw new Error('A conferência não detectou uma divergência artificial no saldo.');
+  }
+  db.prepare(`UPDATE wallets SET balance_cents = (
+    SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount_cents WHEN type = 'expense' THEN -amount_cents ELSE 0 END), 0)
+    FROM transactions WHERE user_id = ?
+  ) WHERE user_id = ?`).run(userId, userId);
+  const restoredIntegrity = await request(baseUrl, '/api/audit/integrity', {}, registrationCookie);
+  if ((await restoredIntegrity.json()).status !== 'consistent') {
+    throw new Error('A conferência não voltou ao estado consistente após restaurar o valor de teste.');
+  }
+  console.log('OK: divergências detectadas sem correção automática e isolamento entre contas');
+
   const paused = await request(baseUrl, `/api/planning/recurring/${recurringItem.id}`, {
     method: 'PATCH', body: JSON.stringify({ active: false })
   }, registrationCookie);
   if (!paused.ok) throw new Error('Não foi possível pausar a despesa recorrente.');
-  console.log('OK: recorrências, orçamentos, metas, aportes e gráfico mensal');
+  const planningAudit = await request(baseUrl, '/api/audit?limit=50', {}, registrationCookie);
+  const planningAuditData = await planningAudit.json();
+  for (const action of ['recurring.created', 'budget.saved', 'goal.created', 'goal.contribution', 'recurring.paused']) {
+    if (!planningAuditData.entries.some((entry) => entry.action === action)) {
+      throw new Error(`O histórico não registrou a atividade ${action}.`);
+    }
+  }
+  console.log('OK: recorrências, orçamentos, metas, aportes, gráfico e auditoria de atividades');
 
   const login = await request(baseUrl, '/api/auth/login', {
     method: 'POST',
