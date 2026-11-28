@@ -6,6 +6,10 @@ import ProtectedRoute from './components/ProtectedRoute';
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const OverviewPage = lazy(() => import('./pages/OverviewPage'));
+const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
+const NewTransactionPage = lazy(() => import('./pages/NewTransactionPage'));
+const PlanningPage = lazy(() => import('./pages/PlanningPage'));
 
 function AppRoutes() {
   return (
@@ -13,7 +17,12 @@ function AppRoutes() {
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/cadastro" element={<RegisterPage />} />
-      <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+      <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>}>
+        <Route index element={<OverviewPage />} />
+        <Route path="transacoes" element={<TransactionsPage />} />
+        <Route path="nova-movimentacao" element={<NewTransactionPage />} />
+        <Route path="planejamento" element={<PlanningPage />} />
+      </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );

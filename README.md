@@ -26,7 +26,9 @@ O banco SQLite é criado automaticamente em `server/database/ewallet.sqlite`. As
 ## Funcionalidades implementadas
 - Cadastro e login locais
 - Sessões persistidas e revogáveis
-- Dashboard protegido
+- Dashboard protegido com navegação SPA por rotas aninhadas: o menu, cabeçalho e estrutura principal permanecem montados enquanto apenas o conteúdo central muda, sem recarga completa
+- Páginas independentes para visão geral, transações, nova movimentação e planejamento financeiro
+- Histórico de transações com filtros por descrição, tipo, categoria e mês
 - Registro de entradas e saídas por categoria, descrição, valor e data
 - Saldo calculado e atualizado pelo backend, com valores armazenados em centavos
 - Bloqueio de saídas acima do saldo disponível
