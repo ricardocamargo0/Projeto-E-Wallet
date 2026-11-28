@@ -1,12 +1,13 @@
 import jwt from 'jsonwebtoken';
 import db from '../database/db.js';
+import { env } from '../config/env.js';
 
 export function requireAuth(req, res, next) {
   const token = req.cookies?.ewallet_session;
   if (!token) return res.status(401).json({ message: 'Faça login para continuar.' });
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, env.jwtSecret);
     const userId = Number(payload.sub);
     const session = db.prepare(
       'SELECT id FROM sessions WHERE id = ? AND user_id = ? AND expires_at > ?'

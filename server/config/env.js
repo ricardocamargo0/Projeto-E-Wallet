@@ -1,0 +1,22 @@
+const nodeEnv = process.env.NODE_ENV || 'development';
+const jwtSecret = process.env.JWT_SECRET || '';
+const port = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);
+const configuredOrigin = process.env.CLIENT_ORIGIN || 'http://127.0.0.1:5173';
+
+if (jwtSecret.length < 32) {
+  throw new Error('JWT_SECRET precisa ter pelo menos 32 caracteres. Configure o arquivo .env.');
+}
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('PORT precisa ser um número inteiro entre 1 e 65535.');
+}
+
+let clientOrigin;
+try {
+  const parsedOrigin = new URL(configuredOrigin);
+  if (!['http:', 'https:'].includes(parsedOrigin.protocol)) throw new Error('Protocolo inválido');
+  clientOrigin = parsedOrigin.origin;
+} catch {
+  throw new Error('CLIENT_ORIGIN precisa ser uma URL HTTP ou HTTPS válida.');
+}
+
+export const env = Object.freeze({ nodeEnv, jwtSecret, port, clientOrigin });

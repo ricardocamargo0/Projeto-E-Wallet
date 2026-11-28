@@ -19,16 +19,16 @@ Aplicação demonstrativa de controle financeiro pessoal. Não movimenta dinheir
 4. Inicie em desenvolvimento: `npm run dev`
 5. Abra http://127.0.0.1:5173
 
-Para validar cadastro, login, sessão, movimentações, planejamento e logout com uma conta temporária: `npm run test:smoke` (a API precisa estar em execução).
+Para validar cadastro, login, sessão, movimentações, planejamento, filtros, paginação, isolamento entre contas e logout: `npm run test:smoke`. O teste inicia uma API em porta aleatória e cria um banco temporário isolado; não precisa iniciar o servidor de desenvolvimento.
 
-O banco SQLite é criado automaticamente em `server/database/ewallet.sqlite`. As novas tabelas são criadas com migração compatível, sem apagar os dados existentes.
+O banco SQLite é criado automaticamente em `server/database/ewallet.sqlite`. As alterações de estrutura são controladas por versões em `server/database/migrations`; a migração inicial é compatível com as tabelas existentes e não apaga registros. Em modo de teste (`NODE_ENV=test`), `EWALLET_DB_PATH` é obrigatório e não pode apontar para o banco principal.
 
 ## Funcionalidades implementadas
 - Cadastro e login locais
 - Sessões persistidas e revogáveis
 - Dashboard protegido com navegação SPA por rotas aninhadas: o menu, cabeçalho e estrutura principal permanecem montados enquanto apenas o conteúdo central muda, sem recarga completa
 - Páginas independentes para visão geral, transações, nova movimentação e planejamento financeiro
-- Histórico de transações com filtros por descrição, tipo, categoria e mês
+- Histórico de transações com filtros no servidor por descrição, tipo, categoria e mês, além de paginação
 - Registro de entradas e saídas por categoria, descrição, valor e data
 - Saldo calculado e atualizado pelo backend, com valores armazenados em centavos
 - Bloqueio de saídas acima do saldo disponível
@@ -48,8 +48,11 @@ O banco SQLite é criado automaticamente em `server/database/ewallet.sqlite`. As
 - `client/src/pages`: páginas independentes e painéis
 - `client/src/components`: componentes reutilizáveis
 - `client/src/context`: estado global de autenticação
-- `server/routes`: rotas da API
-- `server/database`: banco e schema
+- `server/modules`: módulos de autenticação, transações e planejamento, separados em rotas, controllers, services e repositories
+- `server/config`: validação centralizada das variáveis de ambiente
+- `server/middleware`: autenticação, validação e tratamento centralizado de erros
+- `server/database/migrations`: migrações versionadas do SQLite
+- `server/database`: conexão e execução de migrações
 - `legacy`: versão HTML/CSS/JS anterior preservada durante a migração
 
 > Projeto educacional/portfólio. Não use dados reais ou senhas reutilizadas.

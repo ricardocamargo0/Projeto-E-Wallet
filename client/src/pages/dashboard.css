@@ -355,3 +355,9 @@
     white-space: nowrap;
   }
 }
+
+
+.transaction-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 2px 2px;border-top:1px solid var(--border-color,rgba(128,128,128,.18));margin-top:16px}
+.transaction-pagination>div{display:flex;gap:8px}
+.transaction-pagination .icon-button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:520px){.transaction-pagination{align-items:flex-start;flex-direction:column}.transaction-pagination>div{align-self:flex-end}}

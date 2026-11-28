@@ -3,16 +3,14 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
-import authRoutes from './routes/auth.js';
-import transactionRoutes from './routes/transactions.js';
-import planningRoutes from './routes/planning.js';
-
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  throw new Error('JWT_SECRET precisa ter pelo menos 32 caracteres. Configure o arquivo .env.');
-}
+import authRoutes from './modules/auth/auth.routes.js';
+import transactionRoutes from './modules/transactions/transactions.routes.js';
+import planningRoutes from './modules/planning/planning.routes.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { env } from './config/env.js';
 
 const app = express();
-const allowedOrigin = process.env.CLIENT_ORIGIN || 'http://127.0.0.1:5173';
+const allowedOrigin = env.clientOrigin;
 
 app.use(helmet());
 app.use(cors({ origin: allowedOrigin, credentials: true }));
@@ -39,9 +37,7 @@ app.use('/api/planning', rateLimit({
   legacyHeaders: false
 }), planningRoutes);
 
-app.use((error, _req, res, _next) => {
-  console.error(error);
-  res.status(500).json({ message: 'Ocorreu um erro interno. Tente novamente.' });
-});
+app.use((_req, res) => res.status(404).json({ message: 'Rota não encontrada.', code: 'ROUTE_NOT_FOUND' }));
+app.use(errorHandler);
 
 export default app;
