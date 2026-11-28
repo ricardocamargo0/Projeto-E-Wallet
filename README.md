@@ -1,23 +1,40 @@
-# Projeto-E-Wallet
-Projeto de controle financeiro inteligente
+# E-Wallet
 
-ver beta 0.1:
-- HTML
-- CSS
-obs.: Ainda não sei nada sobre programação.
+Aplicação demonstrativa de controle financeiro pessoal. Não movimenta dinheiro real e não se conecta a bancos, PIX ou gateways de pagamento.
 
-ver beta 0.2:
-- Adição da pagina de login e cadastro
+## Stack
+- React + Vite (frontend)
+- Node.js + Express (API)
+- SQLite (persistência local)
+- Autenticação por cookie HTTP-only, senha com hash bcrypt e sessões revogáveis no banco
 
-ver beta 0.3:
-- Melhoria do CSS da pagina principal: responsive
+## Requisitos
+- Node.js 20.19+ ou 22.12+
+- npm
 
-ver beta 0.4:
-- Insersão do JavaScript
+## Configuração
+1. Instale as dependências: `npm install`
+2. Copie `.env.example` para `.env`
+3. Defina `JWT_SECRET` com uma chave aleatória longa (mínimo 32 caracteres).
+4. Inicie em desenvolvimento: `npm run dev`
+5. Abra http://127.0.0.1:5173
 
-# Projeto ficou parado por 3 anos #
-/04-06-2026/
-Log Beta 0.4:
-- Revisitando o projeto e tentando entender o que estava fazendo
-- Vou precisar identar o projeto corretamente e aplicar um designe mais modernizado
-- Realizar o JS das partes funcionais das paginas já criadas e transformar o index em uma pagina ReactJS
+Para validar cadastro, login, sessão e logout com uma conta temporária: `npm run test:smoke` (a API precisa estar em execução).
+
+O banco SQLite é criado automaticamente em `server/database/ewallet.sqlite`.
+
+## Estrutura
+- `client/src/pages`: páginas independentes
+- `client/src/components`: componentes reutilizáveis
+- `client/src/context`: estado global de autenticação
+- `server/routes`: rotas da API
+- `server/database`: banco e schema
+- `legacy`: versão HTML/CSS/JS anterior preservada durante a migração
+
+## Estado atual
+- Cadastro e login locais
+- Sessões persistidas e revogáveis
+- Dashboard inicial protegido
+- Saldo e movimentações serão implementados nos próximos módulos
+
+> Projeto educacional/portfólio. Não use dados reais ou senhas reutilizadas.
