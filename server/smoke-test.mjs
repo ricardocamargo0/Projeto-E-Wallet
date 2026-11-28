@@ -78,6 +78,63 @@ try {
   }
   console.log('OK: entradas, saídas, saldo em centavos e bloqueio de saldo insuficiente');
 
+  const recurring = await request('/api/planning/recurring', {
+    method: 'POST',
+    body: JSON.stringify({
+      description: 'Internet de teste', category: 'Contas', amountCents: 9900,
+      kind: 'fixed', frequency: 'monthly', nextDueDate: new Date().toISOString().slice(0, 10)
+    })
+  }, registrationCookie);
+  if (recurring.status !== 201) throw new Error(`Cadastro de recorrência falhou: ${await recurring.text()}`);
+  const recurringItem = await recurring.json();
+
+  const budget = await request('/api/planning/budgets', {
+    method: 'POST',
+    body: JSON.stringify({
+      category: 'Compras', limitCents: 50000, month: new Date().toISOString().slice(0, 7)
+    })
+  }, registrationCookie);
+  if (budget.status !== 201) throw new Error('Cadastro de orçamento falhou.');
+
+  const goal = await request('/api/planning/goals', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Reserva de teste', targetCents: 50000, targetDate: null })
+  }, registrationCookie);
+  if (goal.status !== 201) throw new Error(`Cadastro de meta falhou: ${await goal.text()}`);
+  const goalItem = await goal.json();
+
+  const contribution = await request(`/api/planning/goals/${goalItem.id}/contributions`, {
+    method: 'POST',
+    body: JSON.stringify({ amountCents: 25000 })
+  }, registrationCookie);
+  if (contribution.status !== 201) throw new Error(`Aporte falhou: ${await contribution.text()}`);
+  const contributionData = await contribution.json();
+  if (contributionData.savedCents !== 25000 || contributionData.balanceCents !== 75000) {
+    throw new Error('Aporte não atualizou meta e carteira corretamente.');
+  }
+
+  const tooMuch = await request(`/api/planning/goals/${goalItem.id}/contributions`, {
+    method: 'POST',
+    body: JSON.stringify({ amountCents: 30000 })
+  }, registrationCookie);
+  if (tooMuch.status !== 409) throw new Error('Aporte que ultrapassa a meta deveria ser recusado.');
+
+  const planning = await request('/api/planning', {}, registrationCookie);
+  if (!planning.ok) throw new Error('Consulta de planejamento falhou.');
+  const planningData = await planning.json();
+  if (planningData.recurring.length !== 1 || planningData.budgets.length !== 1 || planningData.goals.length !== 1) {
+    throw new Error('Os dados do planejamento não foram retornados corretamente.');
+  }
+  if (planningData.budgets[0].spentCents !== 25050) {
+    throw new Error('O orçamento não contabilizou corretamente as despesas da categoria.');
+  }
+
+  const paused = await request(`/api/planning/recurring/${recurringItem.id}`, {
+    method: 'PATCH', body: JSON.stringify({ active: false })
+  }, registrationCookie);
+  if (!paused.ok) throw new Error('Não foi possível pausar a despesa recorrente.');
+  console.log('OK: recorrências, orçamentos, metas, aportes e gráfico mensal');
+
   const login = await request('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password })
@@ -92,7 +149,9 @@ try {
   if (afterLogout.status !== 401) throw new Error('Sessão continuou válida após logout.');
   const protectedTransactions = await request('/api/transactions', {}, loginCookie);
   if (protectedTransactions.status !== 401) throw new Error('Movimentações ficaram acessíveis sem sessão.');
-  console.log('OK: logout invalida sessão e protege o módulo financeiro');
+  const protectedPlanning = await request('/api/planning', {}, loginCookie);
+  if (protectedPlanning.status !== 401) throw new Error('Planejamento ficou acessível sem sessão.');
+  console.log('OK: logout invalida sessão e protege os módulos financeiros');
 } finally {
   if (userId) db.prepare('DELETE FROM users WHERE id = ?').run(userId);
 }

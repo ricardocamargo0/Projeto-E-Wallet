@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
 import Brand from '../components/Brand';
 import './dashboard.css';
+import PlanningPanel from './PlanningPanel.jsx';
 
 const money = (cents = 0) => new Intl.NumberFormat('pt-BR', {
   style: 'currency', currency: 'BRL'
@@ -112,6 +113,7 @@ export default function DashboardPage() {
         <a className="nav-link active" href="#resumo"><Wallet size={18} /> Visão geral</a>
         <a className="nav-link" href="#transacoes"><ArrowDownLeft size={18} /> Transações</a>
         <a className="nav-link" href="#lancamento"><Plus size={18} /> Nova movimentação</a>
+        <a className="nav-link" href="#planejamento"><CalendarDays size={18} /> Planejamento</a>
         <div className="sidebar-bottom">
           <div className="demo-tag">MODO SIMULAÇÃO</div>
           <button className="logout-button" onClick={handleLogout}><LogOut size={18} /> Sair da conta</button>
@@ -213,6 +215,8 @@ export default function DashboardPage() {
             </button>
           </form>
         </section>
+
+        <section id="planejamento"><PlanningPanel onWalletChange={loadTransactions} /></section>
 
         <footer className="dashboard-footer">E-Wallet · Projeto demonstrativo para controle financeiro pessoal. Nenhuma operação financeira real é realizada.</footer>
       </main>
