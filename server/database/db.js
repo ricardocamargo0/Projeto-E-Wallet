@@ -30,6 +30,20 @@ db.exec(`
     expires_at INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS transactions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type TEXT NOT NULL CHECK(type IN ('income', 'expense')),
+    amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
+    description TEXT NOT NULL,
+    category TEXT NOT NULL,
+    occurred_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_transactions_user_date
+    ON transactions(user_id, occurred_at DESC, id DESC);
 `);
 
 export default db;

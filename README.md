@@ -19,9 +19,19 @@ Aplicação demonstrativa de controle financeiro pessoal. Não movimenta dinheir
 4. Inicie em desenvolvimento: `npm run dev`
 5. Abra http://127.0.0.1:5173
 
-Para validar cadastro, login, sessão e logout com uma conta temporária: `npm run test:smoke` (a API precisa estar em execução).
+Para validar cadastro, login, sessão, movimentações e logout com uma conta temporária: `npm run test:smoke` (a API precisa estar em execução).
 
 O banco SQLite é criado automaticamente em `server/database/ewallet.sqlite`.
+
+## Funcionalidades implementadas
+- Cadastro e login locais
+- Sessões persistidas e revogáveis
+- Dashboard protegido
+- Registro de entradas e saídas por categoria, descrição, valor e data
+- Saldo calculado e atualizado pelo backend
+- Bloqueio de saídas acima do saldo disponível
+- Resumo mensal e histórico das 50 movimentações mais recentes
+- Valores monetários armazenados como inteiros em centavos
 
 ## Estrutura
 - `client/src/pages`: páginas independentes
@@ -30,11 +40,5 @@ O banco SQLite é criado automaticamente em `server/database/ewallet.sqlite`.
 - `server/routes`: rotas da API
 - `server/database`: banco e schema
 - `legacy`: versão HTML/CSS/JS anterior preservada durante a migração
-
-## Estado atual
-- Cadastro e login locais
-- Sessões persistidas e revogáveis
-- Dashboard inicial protegido
-- Saldo e movimentações serão implementados nos próximos módulos
 
 > Projeto educacional/portfólio. Não use dados reais ou senhas reutilizadas.

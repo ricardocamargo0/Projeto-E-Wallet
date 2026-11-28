@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import authRoutes from './routes/auth.js';
+import transactionRoutes from './routes/transactions.js';
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   throw new Error('JWT_SECRET precisa ter pelo menos 32 caracteres. Configure o arquivo .env.');
@@ -26,6 +27,12 @@ app.use('/api/auth', rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false
 }), authRoutes);
+app.use('/api/transactions', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+}), transactionRoutes);
 
 app.use((error, _req, res, _next) => {
   console.error(error);

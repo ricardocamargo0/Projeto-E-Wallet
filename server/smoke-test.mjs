@@ -36,6 +36,48 @@ try {
   if (!me.ok) throw new Error('Sessão recém-criada não foi reconhecida.');
   console.log('OK: rota protegida reconhece a sessão');
 
+  const initial = await request('/api/transactions', {}, registrationCookie);
+  if (!initial.ok) throw new Error('Consulta inicial da carteira falhou.');
+  const initialData = await initial.json();
+  if (initialData.summary.balanceCents !== 0) throw new Error('Saldo inicial deveria ser zero.');
+
+  const income = await request('/api/transactions', {
+    method: 'POST',
+    body: JSON.stringify({
+      type: 'income', amountCents: 125050, description: 'Salário de teste',
+      category: 'Salário', occurredAt: new Date().toISOString().slice(0, 10)
+    })
+  }, registrationCookie);
+  if (income.status !== 201) throw new Error(`Entrada falhou: ${income.status} ${await income.text()}`);
+  const incomeData = await income.json();
+  if (incomeData.balanceCents !== 125050) throw new Error('Saldo não foi atualizado após entrada.');
+
+  const expense = await request('/api/transactions', {
+    method: 'POST',
+    body: JSON.stringify({
+      type: 'expense', amountCents: 25050, description: 'Compra de teste',
+      category: 'Compras', occurredAt: new Date().toISOString().slice(0, 10)
+    })
+  }, registrationCookie);
+  if (expense.status !== 201 || (await expense.json()).balanceCents !== 100000) {
+    throw new Error('Saída válida não atualizou o saldo corretamente.');
+  }
+
+  const rejectedExpense = await request('/api/transactions', {
+    method: 'POST',
+    body: JSON.stringify({
+      type: 'expense', amountCents: 100001, description: 'Saída acima do saldo',
+      category: 'Compras', occurredAt: new Date().toISOString().slice(0, 10)
+    })
+  }, registrationCookie);
+  if (rejectedExpense.status !== 409) throw new Error('Saída sem saldo deveria ser rejeitada.');
+  const afterRejected = await request('/api/transactions', {}, registrationCookie);
+  const afterRejectedData = await afterRejected.json();
+  if (afterRejectedData.summary.balanceCents !== 100000 || afterRejectedData.transactions.length !== 2) {
+    throw new Error('A tentativa rejeitada alterou a carteira ou criou lançamento.');
+  }
+  console.log('OK: entradas, saídas, saldo em centavos e bloqueio de saldo insuficiente');
+
   const login = await request('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password })
@@ -48,7 +90,9 @@ try {
   if (logout.status !== 204) throw new Error('Logout não retornou 204.');
   const afterLogout = await request('/api/auth/me', {}, loginCookie);
   if (afterLogout.status !== 401) throw new Error('Sessão continuou válida após logout.');
-  console.log('OK: logout invalida a sessão no navegador');
+  const protectedTransactions = await request('/api/transactions', {}, loginCookie);
+  if (protectedTransactions.status !== 401) throw new Error('Movimentações ficaram acessíveis sem sessão.');
+  console.log('OK: logout invalida sessão e protege o módulo financeiro');
 } finally {
   if (userId) db.prepare('DELETE FROM users WHERE id = ?').run(userId);
 }
