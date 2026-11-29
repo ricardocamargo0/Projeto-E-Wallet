@@ -6,6 +6,7 @@
     }
   },
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://projeto-e-wallet.onrender.com/api/:path*" },
     { "source": "/login", "destination": "/index.html" },
     { "source": "/cadastro", "destination": "/index.html" },
     { "source": "/dashboard/:path*", "destination": "/index.html" }
