@@ -4,8 +4,11 @@ import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
 
 function formatDate(value) {
-  if (!value) return 'Data indisponível';
-  const date = typeof value === 'number' ? new Date(value) : new Date(`${value.replace(' ', 'T')}Z`);
+  if (!value) return 'Data indispon?vel';
+  const normalized = typeof value === 'string' ? value.replace(' ', 'T') : value;
+  const hasTimezone = typeof normalized === 'string' && /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized);
+  const date = typeof normalized === 'number' ? new Date(normalized) : new Date(hasTimezone ? normalized : `${normalized}Z`);
+  if (Number.isNaN(date.getTime())) return 'Data indispon?vel';
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
@@ -45,10 +48,11 @@ export default function SettingsPage() {
       'recurring.activated': 'Despesa recorrente reativada',
       'recurring.deleted': 'Despesa recorrente removida'
     };
-    const title = labels[entry.action] || 'Atividade da conta';
+    const action = String(entry.action || '');
+    const title = labels[action] || 'Atividade da conta';
     let description = details.description || details.name || details.category || '';
-    if (entry.action === 'goal.contribution') description = details.name || 'Meta de economia';
-    if (entry.action.startsWith('budget.')) description = [details.category, details.month].filter(Boolean).join(' • ');
+    if (action === 'goal.contribution') description = details.name || 'Meta de economia';
+    if (action.startsWith('budget.')) description = [details.category, details.month].filter(Boolean).join(' • ');
     const amount = details.amountCents ?? details.addedCents ?? details.limitCents;
     return { title, description, amount: Number.isFinite(amount) ? formatMoney(amount) : '' };
   }
@@ -62,8 +66,8 @@ export default function SettingsPage() {
         apiRequest('/audit?limit=20'),
         apiRequest('/audit/integrity')
       ]);
-      setAuditEntries(auditData.entries);
-      setAuditTotal(auditData.pagination.total);
+      setAuditEntries(Array.isArray(auditData.entries) ? auditData.entries : []);
+      setAuditTotal(Number(auditData.pagination?.total || 0));
       setIntegrity(integrityData);
     } catch (error) {
       setAuditError(error.message);
@@ -78,7 +82,7 @@ export default function SettingsPage() {
     setSessionError('');
     try {
       const data = await apiRequest('/auth/sessions');
-      setSessions(data.sessions);
+      setSessions(Array.isArray(data.sessions) ? data.sessions : []);
     } catch (error) {
       setSessionError(error.message);
     } finally {
