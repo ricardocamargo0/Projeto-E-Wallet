@@ -26,6 +26,7 @@ html, body, #root { min-height: 100%; }
 .user-menu-wrap { position: relative; z-index: 20; }
 .user-menu-trigger { border: 0; background: transparent; padding: 5px 7px; border-radius: 12px; cursor: pointer; }
 .user-menu-trigger:hover, .user-menu-trigger.is-open { background: #edf1fb; }
+.avatar-mobile-initials { display: none; }
 .user-chip-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-menu-chevron { color: #8590a1; transition: transform .18s ease; }
 .user-menu-trigger.is-open .user-menu-chevron { transform: rotate(180deg); }
@@ -57,5 +58,8 @@ html, body, #root { min-height: 100%; }
 @media (max-width: 560px) {
   .dashboard-main { padding: 17px 15px 10px; }
   .user-chip-name { display: none; }
+  .user-menu-trigger .avatar { font-size: 12px; letter-spacing: -.4px; }
+  .avatar-desktop-initial { display: none; }
+  .avatar-mobile-initials { display: inline; }
   .user-dropdown { width: min(270px, calc(100vw - 30px)); }
 }

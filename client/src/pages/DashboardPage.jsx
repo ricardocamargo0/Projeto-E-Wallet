@@ -22,6 +22,10 @@ export default function DashboardPage() {
   const navigationRef = useRef(null);
   const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
   const title = routeTitles[location.pathname] || 'E-Wallet';
+  const nameParts = (user?.fullName || '').trim().split(/\s+/).filter(Boolean);
+  const userInitials = nameParts.length > 1
+    ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()
+    : (nameParts[0]?.[0] || 'U').toUpperCase();
 
   useEffect(() => {
     function closeOnOutsideClick(event) {
@@ -112,7 +116,7 @@ export default function DashboardPage() {
           <div className="user-menu-wrap" ref={userMenuRef}>
             <button className={`user-chip user-menu-trigger ${userMenuOpen ? 'is-open' : ''}`} type="button"
               aria-haspopup="menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen((open) => !open)}>
-              <span className="avatar">{user?.fullName?.charAt(0)?.toUpperCase()}</span>
+              <span className="avatar"><span className="avatar-desktop-initial">{userInitials.charAt(0)}</span><span className="avatar-mobile-initials">{userInitials}</span></span>
               <span className="user-chip-name">{user?.fullName}</span>
               <ChevronDown size={16} className="user-menu-chevron" />
             </button>
