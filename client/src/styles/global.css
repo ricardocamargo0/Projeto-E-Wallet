@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{font-family:'DM Sans',sans-serif;color:#172033;background:#f4f6fa;font-synthesis:none;text-rendering:optimizeLegibility;font-weight:400;--navy:#101827;--blue:#4867e8;--muted:#7d8798;--line:#e9edf3}
 *{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.65}a{color:inherit;text-decoration:none}
 .brand{display:flex;align-items:center;gap:11px;color:#fff;font:800 23px Manrope,sans-serif;letter-spacing:-.7px}.brand-mark{width:38px;height:38px;border-radius:12px;background:#536ff0;display:grid;place-items:center;color:#fff}
@@ -63,3 +63,119 @@ html, body, #root { min-height: 100%; }
   .avatar-mobile-initials { display: inline; }
   .user-dropdown { width: min(270px, calc(100vw - 30px)); }
 }
+
+
+/* Tema escuro ? aplicado somente ? ?rea autenticada e persistido no navegador */
+.app-shell[data-theme="dark"] {
+  color-scheme: dark; background: #0d1422; color: #e6ebf5;
+  --dark-bg: #0d1422; --dark-surface: #151f30; --dark-surface-raised: #1b2940;
+  --dark-border: #29364b; --dark-text: #e6ebf5; --dark-muted: #9aa8bd;
+}
+.app-shell[data-theme="dark"] .dashboard-main { background: var(--dark-bg); color: var(--dark-text); }
+.app-shell[data-theme="dark"] .dashboard-header h1,
+.app-shell[data-theme="dark"] .overview-welcome h2,
+.app-shell[data-theme="dark"] .overview-metric-card strong,
+.app-shell[data-theme="dark"] .overview-section-heading h3,
+.app-shell[data-theme="dark"] .panel-heading h3,
+.app-shell[data-theme="dark"] .transaction-description strong,
+.app-shell[data-theme="dark"] .transaction-amount,
+.app-shell[data-theme="dark"] .planning-row-info strong,
+.app-shell[data-theme="dark"] .planning-row > strong,
+.app-shell[data-theme="dark"] .budget-top strong,
+.app-shell[data-theme="dark"] .goal-card > strong,
+.app-shell[data-theme="dark"] .goal-values b,
+.app-shell[data-theme="dark"] .security-session-info strong,
+.app-shell[data-theme="dark"] .audit-entry-main strong,
+.app-shell[data-theme="dark"] .integrity-values strong,
+.app-shell[data-theme="dark"] .settings-profile-row strong,
+.app-shell[data-theme="dark"] .page-intro h2 { color: var(--dark-text); }
+.app-shell[data-theme="dark"] .panel,
+.app-shell[data-theme="dark"] .metric-card,
+.app-shell[data-theme="dark"] .overview-metric-card,
+.app-shell[data-theme="dark"] .goal-card,
+.app-shell[data-theme="dark"] .user-dropdown,
+.app-shell[data-theme="dark"] .search-field,
+.app-shell[data-theme="dark"] .transaction-filters select {
+  background: var(--dark-surface); border-color: var(--dark-border); color: var(--dark-text);
+}
+.app-shell[data-theme="dark"] .user-menu-trigger:hover,
+.app-shell[data-theme="dark"] .user-menu-trigger.is-open,
+.app-shell[data-theme="dark"] .user-dropdown-item:hover { background: var(--dark-surface-raised); }
+.app-shell[data-theme="dark"] .user-dropdown-profile strong,
+.app-shell[data-theme="dark"] .user-dropdown-item { color: var(--dark-text); }
+.app-shell[data-theme="dark"] .user-dropdown-profile span:not(.avatar),
+.app-shell[data-theme="dark"] .dashboard-footer,
+.app-shell[data-theme="dark"] .overview-welcome p,
+.app-shell[data-theme="dark"] .overview-date,
+.app-shell[data-theme="dark"] .overview-section-heading p,
+.app-shell[data-theme="dark"] .overview-metric-label,
+.app-shell[data-theme="dark"] .overview-metric-card small,
+.app-shell[data-theme="dark"] .overview-chart-legend,
+.app-shell[data-theme="dark"] .overview-chart-month-label,
+.app-shell[data-theme="dark"] .overview-chart-footnote,
+.app-shell[data-theme="dark"] .overview-quick-link small,
+.app-shell[data-theme="dark"] .planning-title p,
+.app-shell[data-theme="dark"] .planning-row-info span,
+.app-shell[data-theme="dark"] .planning-empty,
+.app-shell[data-theme="dark"] .budget-top span,
+.app-shell[data-theme="dark"] .budget-bottom,
+.app-shell[data-theme="dark"] .goal-values span,
+.app-shell[data-theme="dark"] .goal-card > small,
+.app-shell[data-theme="dark"] .chart-legend,
+.app-shell[data-theme="dark"] .chart-month,
+.app-shell[data-theme="dark"] .security-muted,
+.app-shell[data-theme="dark"] .security-session-info span,
+.app-shell[data-theme="dark"] .security-session-info small,
+.app-shell[data-theme="dark"] .audit-entry-main span,
+.app-shell[data-theme="dark"] .audit-entry-main small,
+.app-shell[data-theme="dark"] .integrity-values small,
+.app-shell[data-theme="dark"] .settings-profile-row small,
+.app-shell[data-theme="dark"] .settings-description,
+.app-shell[data-theme="dark"] .transaction-description span,
+.app-shell[data-theme="dark"] .records-count,
+.app-shell[data-theme="dark"] .page-intro p,
+.app-shell[data-theme="dark"] .page-loading { color: var(--dark-muted); }
+.app-shell[data-theme="dark"] .transaction-row,
+.app-shell[data-theme="dark"] .planning-row,
+.app-shell[data-theme="dark"] .security-session-row,
+.app-shell[data-theme="dark"] .audit-entry,
+.app-shell[data-theme="dark"] .user-dropdown-divider,
+.app-shell[data-theme="dark"] .overview-quick-link,
+.app-shell[data-theme="dark"] .overview-recent-panel .transaction-row {
+  border-color: var(--dark-border);
+}
+.app-shell[data-theme="dark"] input,
+.app-shell[data-theme="dark"] select,
+.app-shell[data-theme="dark"] textarea,
+.app-shell[data-theme="dark"] .planning-form .field input,
+.app-shell[data-theme="dark"] .planning-form .field select,
+.app-shell[data-theme="dark"] .contribution-row input,
+.app-shell[data-theme="dark"] .form-grid .field input,
+.app-shell[data-theme="dark"] .form-grid .field select,
+.app-shell[data-theme="dark"] .security-password-form input {
+  background: #101a2a; color: var(--dark-text); border-color: var(--dark-border);
+}
+.app-shell[data-theme="dark"] input::placeholder,
+.app-shell[data-theme="dark"] textarea::placeholder { color: #78869c; }
+.app-shell[data-theme="dark"] .search-field input { background: transparent; }
+.app-shell[data-theme="dark"] .icon-button { background: #26344a; color: #c3cee0; }
+.app-shell[data-theme="dark"] .icon-button:hover { background: #34445e; }
+.app-shell[data-theme="dark"] .budget-track { background: #2b3850; }
+.app-shell[data-theme="dark"] .monthly-chart,
+.app-shell[data-theme="dark"] .overview-monthly-chart { border-color: var(--dark-border); }
+.app-shell[data-theme="dark"] .user-theme-toggle { color: #aebfff; }
+.app-shell[data-theme="dark"] .user-dropdown-logout { color: #f08c87; }
+.app-shell[data-theme="dark"] .user-dropdown-logout:hover { background: #3a252d; }
+.app-shell[data-theme="dark"] .integrity-status.consistent { background: #15372f; color: #79d9ae; }
+.app-shell[data-theme="dark"] .integrity-status.inconsistent { background: #402a2b; color: #f0a098; }
+.app-shell[data-theme="dark"] .security-current-label { background: #15372f; color: #79d9ae; }
+.app-shell[data-theme="dark"] .security-revoke-button,
+.app-shell[data-theme="dark"] .security-revoke-all { background: #30242b; border-color: #59383e; color: #f0a098; }
+.app-shell[data-theme="dark"] .security-feedback.success { color: #79d9ae; }
+.app-shell[data-theme="dark"] .security-feedback.error { color: #f0a098; }
+.app-shell[data-theme="dark"] .audit-entry-icon,
+.app-shell[data-theme="dark"] .settings-icon,
+.app-shell[data-theme="dark"] .planning-icon { background: #263451; color: #aebfff; }
+.app-shell[data-theme="dark"] .search-field { color: var(--dark-muted); }
+.app-shell[data-theme="dark"] .text-link,
+.app-shell[data-theme="dark"] .text-button { color: #9eafff; }

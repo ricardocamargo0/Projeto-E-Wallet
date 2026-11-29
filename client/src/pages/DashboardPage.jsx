@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Plus, ReceiptText, Settings, UserRound } from 'lucide-react';
+import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Plus, ReceiptText, Settings, UserRound, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Brand from '../components/Brand';
 import './dashboard.css';
@@ -18,6 +18,10 @@ export default function DashboardPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try { return window.localStorage.getItem('ewallet-theme') === 'dark'; }
+    catch { return false; }
+  });
   const userMenuRef = useRef(null);
   const navigationRef = useRef(null);
   const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
@@ -43,6 +47,11 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => setUserMenuOpen(false), [location.pathname]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem('ewallet-theme', isDarkMode ? 'dark' : 'light'); }
+    catch { /* O tema continua funcionando durante a sessao mesmo sem armazenamento. */ }
+  }, [isDarkMode]);
 
   async function handleLogout() {
     await logout();
@@ -78,7 +87,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={isDarkMode ? "dark" : "light"}>
       <aside className="app-sidebar">
         <Brand />
         <span className="nav-caption">MENU PRINCIPAL</span>
@@ -127,6 +136,10 @@ export default function DashboardPage() {
                   <div><strong>{user?.fullName}</strong><span>{user?.email}</span></div>
                 </div>
                 <div className="user-dropdown-divider" />
+                <button role="menuitem" className="user-dropdown-item user-theme-toggle" onClick={() => setIsDarkMode((current) => !current)}>
+                  {isDarkMode ? <Sun size={17} /> : <Moon size={17} />}
+                  {isDarkMode ? 'Tema claro' : 'Tema escuro'}
+                </button>
                 <button role="menuitem" className="user-dropdown-item" onClick={() => navigate('/dashboard/configuracoes')}>
                   <Settings size={17} /> Configurações da conta
                 </button>
