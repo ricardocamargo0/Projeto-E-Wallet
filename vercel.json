@@ -4,5 +4,10 @@
     "api/[...path].js": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/cadastro", "destination": "/index.html" },
+    { "source": "/dashboard/:path*", "destination": "/index.html" }
+  ]
 }
