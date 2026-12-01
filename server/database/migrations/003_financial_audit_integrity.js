@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * MIGRAÇÃO 003: adiciona estruturas e regras relacionadas à auditoria e à integridade das informações financeiras.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 export const version = 3;
 export const name = 'financial_audit_integrity';
 

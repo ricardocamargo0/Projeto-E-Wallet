@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * ROTAS DE AUDITORIA: disponibiliza endpoints para consultar eventos e verificar a integridade financeira.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';

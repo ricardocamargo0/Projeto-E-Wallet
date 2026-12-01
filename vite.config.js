@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONFIGURAÇÃO DO VITE: ativa o plugin React e encaminha chamadas /api para a API local durante o desenvolvimento.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 

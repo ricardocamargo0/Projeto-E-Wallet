@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * ROTAS DA APLICAÇÃO: reúne as páginas, aplica o contexto de autenticação e protege as áreas que exigem login.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';

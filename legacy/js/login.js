@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * JAVASCRIPT ANTIGO DE LOGIN: lógica da versão anterior, preservada como histórico.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 // login.js — E-Wallet
 // Validações futuras de login podem ser adicionadas aqui.
 

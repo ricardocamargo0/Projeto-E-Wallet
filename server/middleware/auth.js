@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * MIDDLEWARE DE AUTENTICAÇÃO: valida o cookie JWT e confirma no banco se a sessão vinculada continua ativa.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import jwt from 'jsonwebtoken';
 import { query } from '../database/db.js';
 import { env } from '../config/env.js';

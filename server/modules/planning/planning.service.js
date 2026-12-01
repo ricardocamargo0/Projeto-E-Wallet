@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * REGRAS DE PLANEJAMENTO: coordena recorrências, limites de orçamento, metas de economia e aportes simulados.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { z } from 'zod';
 import { AppError } from '../../shared/errors/AppError.js';
 import * as repository from './planning.repository.js';

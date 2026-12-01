@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CAMADA DE ACESSO A DADOS: seleciona PostgreSQL ou SQLite, padroniza consultas e transações e protege o banco de testes contra o uso do arquivo padrão.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import Database from 'better-sqlite3';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'node:path';

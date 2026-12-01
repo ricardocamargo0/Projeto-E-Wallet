@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * LAYOUT DE ACESSO: estrutura visual compartilhada pelas páginas públicas de login e cadastro.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import Brand from './Brand';
 

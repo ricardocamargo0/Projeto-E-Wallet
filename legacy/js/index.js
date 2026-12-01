@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * JAVASCRIPT ANTIGO DA PÁGINA INICIAL: lógica da versão anterior, não utilizada pelo frontend React atual.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 // =============================================
 // index.js — Dashboard E-Wallet (funcional)
 // =============================================

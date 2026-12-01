@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONTROLLER DE AUTENTICAÇÃO: conecta as requisições HTTP aos serviços de autenticação e monta as respostas e cookies.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import * as service from './auth.service.js';
 import { createCsrfToken } from '../../middleware/csrf.js';
 import { env } from '../../config/env.js';

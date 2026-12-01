@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * INICIALIZAÇÃO DO SERVIDOR: carrega as variáveis de ambiente, inicializa o banco, inicia o Express e fecha conexões ao receber sinais de encerramento.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import 'dotenv/config';
 import app from './app.js';
 import { env } from './config/env.js';

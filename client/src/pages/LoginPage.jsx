@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * TELA DE LOGIN: controla os campos, envia as credenciais ao contexto de autenticação e apresenta erros ou estado de carregamento.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';

@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONSULTAS DE AUDITORIA: acessa os registros de eventos e os dados necessários para conferência financeira.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { query } from '../../database/db.js';
 import { AppError } from '../../shared/errors/AppError.js';
 

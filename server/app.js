@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONFIGURAÇÃO DA API: registra middlewares de segurança, CORS, limites de requisição, rotas dos módulos, health check e tratamento de erros.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';

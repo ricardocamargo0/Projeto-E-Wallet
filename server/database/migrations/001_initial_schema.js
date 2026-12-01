@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * MIGRAÇÃO 001: cria a estrutura inicial do banco para usuários, carteiras e movimentações financeiras.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 export const version = 1;
 export const name = 'initial_schema';
 

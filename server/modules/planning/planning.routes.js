@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * ROTAS DE PLANEJAMENTO: define endpoints para contas recorrentes, orçamentos, metas e aportes.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.js';
 import { requireCsrf } from '../../middleware/csrf.js';

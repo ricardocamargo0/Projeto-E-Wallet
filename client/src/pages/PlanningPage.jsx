@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * PÁGINA DE PLANEJAMENTO: organiza a área de planejamento financeiro e seus painéis.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import PlanningPanel from './PlanningPanel.jsx';
 
 export default function PlanningPage() {

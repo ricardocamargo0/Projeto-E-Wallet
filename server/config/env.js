@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONFIGURAÇÃO DO AMBIENTE: lê e valida variáveis essenciais antes de iniciar a aplicação, evitando executar com configurações inválidas.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 const jwtSecret = process.env.JWT_SECRET || '';
 const port = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);

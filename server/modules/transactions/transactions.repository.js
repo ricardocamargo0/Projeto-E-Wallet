@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONSULTAS DE MOVIMENTAÇÕES: concentra SQL para transações, saldo, filtros, paginação e dados do resumo.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { query, withTransaction } from '../../database/db.js';
 import { AppError } from '../../shared/errors/AppError.js';
 

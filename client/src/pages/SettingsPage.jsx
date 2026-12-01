@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONFIGURAÇÕES DA CONTA: reúne opções de segurança, sessões, alteração de senha e informações de auditoria.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { useEffect, useState } from 'react';
 import { Activity, AlertTriangle, BadgeCheck, KeyRound, MonitorSmartphone, RefreshCw, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';

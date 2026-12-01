@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * FERRAMENTA DE MIGRAÇÃO DE DADOS: copia dados do SQLite para PostgreSQL em modo controlado, com origem somente leitura, bloqueio se o destino já tiver usuários e conferência de registros.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';

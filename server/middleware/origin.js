@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * VALIDAÇÃO DE ORIGEM: permite operações de escrita somente quando a origem corresponde ao frontend configurado.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { env } from '../config/env.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);

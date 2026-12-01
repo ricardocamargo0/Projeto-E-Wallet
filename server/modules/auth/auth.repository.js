@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONSULTAS DE AUTENTICAÇÃO: executa operações de persistência de usuários e sessões no banco de dados.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { query, withTransaction } from '../../database/db.js';
 
 export async function findByEmail(email) {

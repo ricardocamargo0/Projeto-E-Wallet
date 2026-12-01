@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * JAVASCRIPT ANTIGO DE CADASTRO: lógica da versão anterior, preservada para consulta.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 console.log('JavaScript Carregado');
 
 function validatePassword() {

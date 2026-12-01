@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * PROXY SERVERLESS DA VERCEL: encaminha as requisições /api ao backend no Render e repassa status, cabeçalhos e cookies.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 export default async function handler(req, res) {
   const apiOrigin = process.env.RENDER_API_URL?.replace(/\/$/, '');
   if (!apiOrigin) return res.status(503).json({ message: 'API ainda não configurada.' });

@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * NOVA MOVIMENTAÇÃO: coleta os dados de uma entrada ou despesa e envia o registro para validação do backend.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowDownLeft, ArrowUpRight, CheckCircle2, LoaderCircle, Plus } from 'lucide-react';

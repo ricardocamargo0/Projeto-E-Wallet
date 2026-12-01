@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * ROTAS DE MOVIMENTAÇÕES: define endpoints para consultar, criar e administrar registros financeiros.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.js';
 import { requireCsrf } from '../../middleware/csrf.js';

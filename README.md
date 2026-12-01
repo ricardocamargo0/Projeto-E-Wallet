@@ -1,85 +1,136 @@
-# E-Wallet
+# E-Wallet — Projeto de estudo
 
-Aplicação demonstrativa de controle financeiro pessoal. **Não movimenta dinheiro real e não se conecta a bancos, PIX ou gateways de pagamento.**
+> **Meu caderno de desenvolvimento:** este arquivo reúne o que construí, as tecnologias utilizadas e como navegar pelo código.
 
-## Stack
+O E-Wallet é uma aplicação web de controle financeiro pessoal em **modo de simulação**. O objetivo é praticar frontend, backend, banco de dados, autenticação, segurança e publicação de aplicações.
 
-- React 19 + Vite 7 (frontend)
-- Node.js + Express 5 (API)
-- SQLite + better-sqlite3 (persistência local)
-- Autenticação por cookie HTTP-only, senha com hash bcrypt e sessões revogáveis
-- Validação de payloads com Zod
+**Importante:** o sistema não movimenta dinheiro real e não se conecta a bancos, PIX, cartões ou gateways de pagamento.
 
-## Requisitos
+## O que a aplicação faz
 
-- Node.js 22.12+ (recomendado para implantação) ou 20.19+
-- npm
-- Git
+- Cadastro, login, logout e gerenciamento de sessões.
+- Carteira com saldo calculado no servidor.
+- Registro de entradas e despesas.
+- Histórico com filtros, busca e paginação.
+- Planejamento com contas recorrentes, orçamentos e metas de economia.
+- Aportes simulados em metas.
+- Auditoria de atividades e conferência da integridade financeira.
+- Interface responsiva com tema claro e escuro.
 
-## Configuração local
+## Tecnologias utilizadas
 
-1. Instale as dependências: `npm install`
-2. Copie `.env.example` para `.env`
-3. Defina `JWT_SECRET` com uma chave aleatória forte de pelo menos 32 caracteres.
-4. Inicie frontend e API: `npm run dev`
-5. Acesse http://127.0.0.1:5173
+| Tecnologia | Utilização |
+|---|---|
+| React 19 | Construção das telas e componentes. |
+| Vite 7 | Desenvolvimento e build do frontend. |
+| React Router | Navegação entre páginas sem recarregar o site. |
+| JavaScript / Node.js | Linguagem do frontend e ambiente do backend. |
+| Express 5 | Criação da API HTTP. |
+| PostgreSQL (Neon) | Banco utilizado no ambiente publicado. |
+| SQLite | Banco local e banco temporário dos testes. |
+| better-sqlite3 / pg | Acesso aos bancos SQLite e PostgreSQL. |
+| Zod | Validação dos dados recebidos pela API. |
+| bcryptjs | Hash das senhas. |
+| JSON Web Token | Assinatura do identificador de sessão. |
+| Helmet, CORS e express-rate-limit | Cabeçalhos de segurança, origem permitida e limites de requisição. |
+| Lucide React | Ícones da interface. |
+| Vercel | Hospedagem do frontend e proxy da API. |
+| Render | Hospedagem da API Express. |
+| Neon | Hospedagem do PostgreSQL. |
+| Git / GitHub | Versionamento do projeto. |
 
-O frontend usa o proxy do Vite para encaminhar `/api` à API local na porta 3000.
+## Estrutura do projeto
 
-## Comandos de validação
+```text
+Projeto-E-Wallet/
+├── api/                         # Proxy serverless da Vercel
+├── client/
+│   └── src/
+│       ├── components/          # Componentes reutilizáveis
+│       ├── context/             # Estado global de autenticação
+│       ├── pages/               # Páginas da aplicação
+│       ├── services/            # Comunicação com a API
+│       └── styles/              # Estilos globais
+├── docs/                        # Documentação e anotações
+├── legacy/                      # Versão anterior preservada
+├── server/
+│   ├── config/                  # Configurações e variáveis de ambiente
+│   ├── database/                # Conexões, migrações e importação
+│   ├── middleware/              # Segurança e validações compartilhadas
+│   ├── modules/                 # Auth, transações, planejamento e auditoria
+│   ├── routes/                  # Rotas mantidas por compatibilidade
+│   └── shared/                  # Recursos compartilhados
+├── package.json                 # Dependências e scripts
+├── vite.config.js               # Configuração do Vite
+├── vercel.json                  # Regras de publicação na Vercel
+├── render.yaml                  # Configuração do Render
+├── README.md                    # Apresentação do projeto
+└── DEPLOYMENT.md                # Guia de implantação
+```
 
-- `npm run test:smoke`: inicia API em porta aleatória e executa testes de integração usando SQLite temporário isolado.
-- `npm run build`: gera o frontend de produção em `dist/`.
-- `npm run check`: executa a suíte smoke e o build de produção em sequência.
-- `npm start`: inicia somente a API.
+A estrutura detalhada de cada arquivo está em [docs/ESTRUTURA.md](./docs/ESTRUTURA.md). Mantive os caminhos existentes para não quebrar imports e configurações de deploy. `node_modules/` e `dist/` são pastas geradas e ignoradas pelo Git.
 
-O teste exige `NODE_ENV=test` e um `EWALLET_DB_PATH` temporário; a proteção impede que a suíte abra o banco principal.
+## Como as partes se comunicam
 
-## Funcionalidades
+1. O React exibe a tela e recebe a interação do usuário.
+2. `client/src/services/api.js` envia a chamada para `/api`.
+3. Em desenvolvimento, o Vite encaminha a chamada para a API local.
+4. Em produção, a função `api/[...path].js` encaminha a chamada para o Render.
+5. O Express valida a requisição, executa a regra de negócio e consulta o banco.
+6. A resposta retorna ao frontend em JSON.
 
-- Cadastro, login, logout e sessões persistidas/revogáveis
-- Proteção CSRF, validação estrita de origem e limites de requisições
-- Gerenciamento de sessões e alteração de senha
-- Dashboard com saldo, indicadores mensais, gráfico de seis meses e atividade recente
-- Navegação SPA por páginas independentes sem recarga completa
-- Histórico de transações com filtros, busca e paginação no servidor
-- Entradas e saídas por categoria, descrição, valor e data
-- Saldo calculado no backend e valores monetários armazenados em centavos
-- Bloqueio de saídas acima do saldo disponível
-- Auditoria de atividades e conciliação de saldo
-- Contas fixas e variáveis, despesas recorrentes e vencimentos
-- Orçamentos mensais por categoria
-- Metas de economia e reservas com aportes simulados
+O ambiente publicado utiliza Vercel (frontend/proxy), Render (backend) e Neon (PostgreSQL). O projeto também mantém suporte a SQLite para desenvolvimento e testes.
 
-## Regras do ambiente simulado
+## Executar localmente
 
-- O saldo é calculado e persistido pelo backend; não confie em valores enviados pelo navegador.
-- Contas recorrentes são lembretes de planejamento e não geram débitos automáticos.
-- Orçamentos acompanham despesas registradas no ambiente local.
-- Aportes debitam a carteira simulada e são registrados no extrato como despesa da categoria Reservas.
-- Nenhuma operação representa transferência, pagamento ou depósito bancário real.
+**Pré-requisitos:** Node.js compatível, npm e Git.
 
-## Banco de dados e migrações
+1. Instale as dependências:
 
-O SQLite é criado automaticamente em `server/database/ewallet.sqlite`. O caminho pode ser substituído por `EWALLET_DB_PATH` para separar ambientes. As migrações versionadas ficam em `server/database/migrations` e são aplicadas na inicialização sem apagar os registros existentes.
+   ```bash
+   npm install
+   ```
 
-Em testes (`NODE_ENV=test`), `EWALLET_DB_PATH` é obrigatório e não pode apontar para o banco padrão. Nunca execute testes contra uma cópia de produção sem isolamento.
+2. Copie `.env.example` para `.env` e configure as variáveis necessárias. O segredo JWT deve ser forte e possuir pelo menos 32 caracteres.
 
-## Estrutura
+3. Inicie frontend e backend:
 
-- `client/src/pages`: páginas e painéis React
-- `client/src/components`: componentes reutilizáveis
-- `client/src/context`: estado global de autenticação
-- `server/modules`: módulos de autenticação, transações, planejamento e auditoria
-- `server/config`: validação de variáveis de ambiente
-- `server/middleware`: autenticação, CSRF, origem, validação e erros
-- `server/database/migrations`: migrações versionadas
-- `legacy`: versão HTML/CSS/JS anterior preservada
+   ```bash
+   npm run dev
+   ```
 
-## Implantação
+4. Acesse http://127.0.0.1:5173
 
-Consulte [DEPLOYMENT.md](./DEPLOYMENT.md) para requisitos de produção, configuração HTTPS, proxy, persistência do SQLite, backup e checklist pré-publicação.
+O arquivo `.env` é privado e não deve ser enviado ao GitHub.
 
-## Aviso
+## Comandos disponíveis
 
-Projeto educacional/portfólio. Não utilize dados pessoais reais nem senhas reutilizadas. Para produção pública, siga o checklist de implantação e mantenha o banco em armazenamento persistente e protegido.
+| Comando | Função |
+|---|---|
+| `npm run dev` | Inicia frontend e backend juntos. |
+| `npm run dev:client` | Inicia somente o Vite. |
+| `npm run dev:server` | Inicia a API com reinicialização automática. |
+| `npm run build` | Gera o build de produção em `dist/`. |
+| `npm run test:smoke` | Executa testes de integração em banco temporário. |
+| `npm run check` | Executa testes e build em sequência. |
+| `npm start` | Inicia somente a API. |
+
+## O que aprendi
+
+Durante o desenvolvimento, pratiquei a separação entre interface, API e persistência. Também entendi que não basta validar formulários no navegador: o servidor precisa validar os dados e ser responsável pelas regras financeiras.
+
+A segurança também faz parte da arquitetura. O projeto utiliza cookies HTTP-only, hash de senha, sessões revogáveis, validação de origem, proteção CSRF, limites de requisições e isolamento dos dados por usuário.
+
+## Documentação complementar
+
+- [Mapa de pastas e arquivos](./docs/ESTRUTURA.md)
+- [Arquitetura e fluxo das requisições](./docs/ARQUITETURA.md)
+- [Segurança e regras financeiras](./docs/SEGURANCA.md)
+- [Caderno de estudo](./docs/CADERNO-DE-ESTUDO.md)
+- [Implantação em produção](./DEPLOYMENT.md)
+
+## Atenção ao banco de dados
+
+As migrações são versionadas e aplicadas sem apagar os registros existentes. Não execute novamente o importador SQLite → PostgreSQL em um banco Neon que já contém usuários ou dados que precisam ser mantidos.
+
+Projeto educacional e de portfólio. Não utilize dados pessoais reais nem senhas reutilizadas.

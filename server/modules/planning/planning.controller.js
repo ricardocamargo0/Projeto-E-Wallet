@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONTROLLER DE PLANEJAMENTO: recebe as chamadas da API e encaminha cada operação ao serviço correspondente.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import * as service from './planning.service.js';
 const run = (handler, status = 200) => async (req, res, next) => {
   try {

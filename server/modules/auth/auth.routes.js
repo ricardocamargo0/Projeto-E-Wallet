@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * ROTAS DE AUTENTICAÇÃO: define os endpoints de cadastro, login, logout, perfil, senha e gerenciamento de sessões.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../../middleware/auth.js';

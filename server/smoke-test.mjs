@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * TESTE DE INTEGRAÇÃO: executa fluxos completos da API usando banco temporário isolado e verifica autenticação, segurança, movimentações, planejamento e isolamento de usuários.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * EXECUTOR DE MIGRAÇÕES: identifica versões já aplicadas e executa somente as mudanças de esquema que ainda faltam.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import * as initialSchema from './migrations/001_initial_schema.js';
 import * as securitySessions from './migrations/002_security_sessions.js';
 import * as financialAuditIntegrity from './migrations/003_financial_audit_integrity.js';

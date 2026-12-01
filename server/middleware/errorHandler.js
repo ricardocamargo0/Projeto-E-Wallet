@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * TRATAMENTO DE ERROS: converte falhas conhecidas em respostas HTTP padronizadas e evita expor detalhes internos ao usuário.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { AppError } from '../shared/errors/AppError.js';
 
 export function errorHandler(error, _req, res, _next) {

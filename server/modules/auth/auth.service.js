@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * REGRAS DE AUTENTICAÇÃO: concentra validações de cadastro, verificação de senha, criação e revogação de sessões.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';

@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONTEXTO DE AUTENTICAÇÃO: mantém o usuário atual e centraliza as ações de consultar sessão, entrar, cadastrar e sair.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { createContext, useContext, useEffect, useState } from 'react';
 import { apiRequest } from '../services/api';
 

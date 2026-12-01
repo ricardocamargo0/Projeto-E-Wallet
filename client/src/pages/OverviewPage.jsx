@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * VISÃO GERAL: apresenta o resumo financeiro e as informações principais da carteira consultadas na API.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {

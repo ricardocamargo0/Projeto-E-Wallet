@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * HISTÓRICO DE MOVIMENTAÇÕES: consulta transações e apresenta busca, filtros e paginação dos resultados.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { useEffect, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, LoaderCircle, Search, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react';
 import { apiRequest } from '../services/api';

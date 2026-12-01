@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * TELA DE CADASTRO: coleta os dados, confere se as senhas coincidem e solicita a criação da conta pela API.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';

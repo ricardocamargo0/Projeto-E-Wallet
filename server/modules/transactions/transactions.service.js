@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * REGRAS DE MOVIMENTAÇÕES: aplica regras financeiras, valida saldo e coordena o registro das entradas e despesas.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { z } from 'zod';
 import { AppError } from '../../shared/errors/AppError.js';
 import * as repository from './transactions.repository.js';

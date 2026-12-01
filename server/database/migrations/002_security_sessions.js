@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * MIGRAÇÃO 002: adiciona a estrutura necessária para persistir e gerenciar sessões de autenticação.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 export const version = 2;
 export const name = 'security_sessions';
 

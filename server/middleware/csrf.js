@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * MIDDLEWARE CSRF: cria e valida o token de proteção utilizado nas requisições que modificam dados.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { env } from '../config/env.js';
 

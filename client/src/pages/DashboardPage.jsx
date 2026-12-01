@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * ESTRUTURA DO DASHBOARD: reúne navegação, cabeçalho, menu do usuário, avatar com iniciais, alternância de tema e área onde as páginas internas são exibidas.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Plus, ReceiptText, Settings, UserRound, Moon, Sun } from 'lucide-react';

@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CLIENTE HTTP DA APLICAÇÃO: centraliza chamadas à API, envio de cookies, obtenção do token CSRF e tratamento padronizado das respostas.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 const API_BASE = `${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')}/api`;
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const CSRF_EXEMPT_PATHS = new Set(['/auth/login', '/auth/register', '/auth/logout']);

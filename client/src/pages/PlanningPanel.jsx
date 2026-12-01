@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * PAINÉIS DE PLANEJAMENTO: reúne formulários e componentes para contas recorrentes, orçamentos e metas.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { useCallback, useEffect, useState } from 'react';
 import {
   Plus, Trash2, CalendarClock, PiggyBank, Target, ChartNoAxesColumnIncreasing,

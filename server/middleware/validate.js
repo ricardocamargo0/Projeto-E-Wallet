@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * VALIDAÇÃO DE ENTRADA: executa schemas de validação e disponibiliza os dados conferidos para as próximas camadas.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { AppError } from '../shared/errors/AppError.js';
 
 export function validate(schema, source = 'body', message = 'Confira os dados informados.') {

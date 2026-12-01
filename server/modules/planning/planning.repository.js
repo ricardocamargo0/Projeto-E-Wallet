@@ -1,3 +1,8 @@
+/* ANOTAÇÃO DO PROJETO
+ * CONSULTAS DE PLANEJAMENTO: concentra a leitura e gravação dos dados de planejamento no banco.
+ * Consulte README.md e docs/ para entender a arquitetura e o fluxo completo.
+ */
+
 import { query, withTransaction } from '../../database/db.js';
 import { AppError } from '../../shared/errors/AppError.js';
 
